@@ -1,1136 +1,841 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Donde Gio POS">
-<title>Donde Gio - Toma de Pedidos y Control</title>
-<style>
-  :root {
-    --bg: #0f0f10;
-    --surface: #1a1a1d;
-    --surface-2: #252529;
-    --border: #323238;
-    --gold: #f5b700;
-    --gold-dark: #c99600;
-    --red: #e62e2d;
-    --green: #22c55e;
-    --text: #f4f4f6;
-    --muted: #a1a1aa;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
-  
-  header {
-    background: linear-gradient(135deg, #161618 0%, #221a08 100%);
-    border-bottom: 2px solid var(--gold);
-    padding: 14px 16px;
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
-  .brand span { font-size: 0.75rem; color: var(--muted); display: block; }
-  .order-badge {
-    background: var(--red);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 6px 12px;
-    border-radius: 20px;
-    cursor: pointer;
-    border: none;
-  }
-
-  .tabs {
-    display: flex;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 63px;
-    z-index: 35;
-  }
-  .tab-btn {
-    flex: 1;
-    padding: 12px 4px;
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-weight: 700;
-    font-size: 0.84rem;
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-  }
-  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(245, 183, 0, 0.06); }
-
-  .cat-bar {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 12px 14px;
-    background: var(--bg);
-    scrollbar-width: none;
-  }
-  .cat-bar::-webkit-scrollbar { display: none; }
-  .cat-pill {
-    padding: 8px 14px;
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-size: 0.85rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .cat-pill.active { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 800; }
-
-  .search-box { padding: 0 14px 10px; }
-  .search-box input {
-    width: 100%;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.95rem;
-  }
-
-  .menu-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
-    padding: 4px 14px 20px;
-  }
-  .item-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .item-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.4px; }
-  .item-name { font-size: 0.95rem; font-weight: 700; line-height: 1.25; }
-  .item-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.2; }
-  .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-  .item-price { font-weight: 800; font-size: 0.95rem; color: #fff; }
-  .btn-add {
-    background: var(--gold);
-    color: #111;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-weight: 800;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-  .btn-add:active { transform: scale(0.96); }
-
-  .section { display: none; padding: 14px; }
-  .section.active { display: block; }
-
-  .card-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
-  }
-  .card-box h3 { font-size: 0.95rem; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-
-  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .mode-btn {
-    padding: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-  }
-  .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
-
-  .form-row { display: flex; flex-direction: column; gap: 8px; }
-  .form-row input, .form-row select {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 0.92rem;
-  }
-
-  .cart-item {
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-  }
-  .cart-item:last-child { border-bottom: none; }
-  .cart-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .cart-title { font-weight: 700; font-size: 0.95rem; }
-  .cart-sub { font-size: 0.78rem; color: var(--gold); margin-top: 2px; }
-  .cart-note { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-top: 2px; }
-  .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .qty-btn {
-    width: 28px; height: 28px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: #fff;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .btn-edit-item {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--gold);
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    margin-left: auto;
-  }
-
-  .totals-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.95rem; }
-  .totals-row.grand { font-size: 1.2rem; font-weight: 900; color: var(--gold); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 6px; }
-
-  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .btn-primary {
-    background: var(--green);
-    color: #052e16;
-    font-weight: 800;
-    border: none;
-    padding: 13px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: var(--gold);
-    color: #111;
-    font-weight: 800;
-    border: none;
-    padding: 13px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-  .btn-danger {
-    background: transparent;
-    color: #f87171;
-    border: 1px solid #7f1d1d;
-    padding: 10px;
-    border-radius: 10px;
-    font-weight: 700;
-    width: 100%;
-    margin-top: 10px;
-    cursor: pointer;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .stat-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-  }
-  .stat-card.full { grid-column: 1 / -1; border-color: var(--gold); }
-  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-  .stat-val { font-size: 1.25rem; font-weight: 900; color: #fff; margin-top: 4px; }
-  .stat-sub { font-size: 0.75rem; color: var(--gold); margin-top: 2px; }
-
-  .inv-add-row {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .inv-add-row input {
-    padding: 9px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 0.88rem;
-  }
-  .inv-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-    gap: 8px;
-  }
-  .inv-row:last-child { border-bottom: none; }
-  .inv-badge {
-    font-size: 0.7rem;
-    font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 6px;
-    margin-left: 6px;
-  }
-  .inv-ok { background: rgba(34, 197, 94, 0.2); color: var(--green); }
-  .inv-low { background: rgba(230, 46, 45, 0.25); color: #f87171; }
-
-  .sale-entry {
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-    font-size: 0.85rem;
-  }
-  .sale-entry:last-child { border-bottom: none; }
-  .tag-mode {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 5px;
-    margin-right: 4px;
-  }
-  .tag-mesa { background: #1e3a8a; color: #93c5fd; }
-  .tag-dom { background: #7f1d1d; color: #fca5a5; }
-
-  .ticket-paper {
-    background: #fff;
-    color: #000;
-    font-family: "Courier New", Courier, monospace;
-    padding: 16px 14px;
-    border-radius: 6px;
-    max-width: 340px;
-    margin: 0 auto;
-    font-size: 13px;
-    line-height: 1.35;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-  }
-  .t-center { text-align: center; }
-  .t-bold { font-weight: 700; }
-  .t-lg { font-size: 16px; }
-  .t-xl { font-size: 18px; }
-  .t-line { border-top: 1px dashed #000; margin: 8px 0; }
-  .t-row { display: flex; justify-content: space-between; gap: 6px; }
-  .t-addon { padding-left: 12px; font-size: 12px; }
-
-  .bottom-bar {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    padding: 10px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 45;
-  }
-  .bottom-total span { font-size: 0.75rem; color: var(--muted); display: block; }
-  .bottom-total strong { font-size: 1.15rem; color: var(--gold); }
-  .bottom-btn {
-    background: var(--gold);
-    color: #111;
-    border: none;
-    padding: 11px 18px;
-    border-radius: 10px;
-    font-weight: 800;
-    font-size: 0.95rem;
-    cursor: pointer;
-  }
-
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 60;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-sheet {
-    background: var(--surface);
-    width: 100%;
-    max-width: 500px;
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    padding: 18px;
-    border-top: 2px solid var(--gold);
-    max-height: 85vh;
-    overflow-y: auto;
-  }
-  .addon-option {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-    background: var(--surface-2);
-    border-radius: 8px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-  .addon-option input { width: 18px; height: 18px; accent-color: var(--gold); }
-  .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .q-tag {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 5px 10px;
-    border-radius: 14px;
-    font-size: 0.78rem;
-    cursor: pointer;
-  }
-
-  @media print {
-    body * { visibility: hidden; }
-    #printable-ticket, #printable-ticket * { visibility: visible; }
-    #printable-ticket {
-      position: fixed;
-      left: 0; top: 0;
-      width: 100%;
-      max-width: 80mm;
-      box-shadow: none;
-      margin: 0;
-      padding: 4px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Donde Gio • Sistema POS</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --card: #1c1c1e;
+      --card-2: #262629;
+      --gold: #f5b921;
+      --gold-dark: #d99b0e;
+      --red: #d93829;
+      --green: #28a745;
+      --text: #f5f5f7;
+      --muted: #9a9aa1;
+      --border: #323236;
     }
-  }
-</style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    header {
+      background: #161618;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand h1 { color: var(--gold); font-size: 1.25rem; letter-spacing: 0.5px; }
+    .brand p { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+    .sync-badge {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); margin-right: 4px;
+    }
+    .btn-comanda {
+      background: var(--red); color: #fff; border: none; border-radius: 20px;
+      padding: 8px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+
+    nav.tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #161618; border-bottom: 1px solid var(--border);
+      position: sticky; top: 62px; z-index: 99;
+    }
+    nav.tabs button {
+      background: none; border: none; color: var(--muted);
+      padding: 12px 4px; font-size: 0.78rem; font-weight: 600;
+      border-bottom: 3px solid transparent; cursor: pointer;
+    }
+    nav.tabs button.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    main { padding: 14px; max-width: 680px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .card-title {
+      color: var(--gold); font-size: 0.9rem; font-weight: 700;
+      text-transform: uppercase; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    input, select {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; width: 100%;
+    }
+    .btn {
+      background: var(--gold); color: #111; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .cat-pill {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 16px; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--gold); color: #111; font-weight: 700; border-color: var(--gold); }
+
+    .menu-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-info h4 { font-size: 0.95rem; margin-bottom: 3px; }
+    .menu-info span { color: var(--gold); font-weight: 700; font-size: 0.9rem; }
+    .menu-info small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .menu-actions { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .qty-btn.add { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    .mesas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .mesa-box {
+      background: var(--card-2); border: 2px solid var(--border); border-radius: 10px;
+      padding: 12px 8px; text-align: center; cursor: pointer;
+    }
+    .mesa-box.ocupada { border-color: var(--red); background: rgba(217, 56, 41, 0.15); }
+    .mesa-box.seleccionada { border-color: var(--gold); background: rgba(245, 185, 33, 0.18); }
+    .mesa-box h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .mesa-box .estado { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .mesa-box .total-mesa { font-size: 0.85rem; color: var(--gold); font-weight: 700; margin-top: 4px; }
+
+    .kpi-main {
+      border: 1px solid var(--gold); border-radius: 10px; padding: 14px;
+      background: rgba(245, 185, 33, 0.06); margin-bottom: 10px;
+    }
+    .kpi-main .big { font-size: 1.9rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-box { background: var(--card-2); padding: 12px; border-radius: 10px; }
+    .kpi-box .val { font-size: 1.25rem; font-weight: 800; margin: 4px 0; }
+
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
+    .badge-ok { background: rgba(40, 167, 69, 0.25); color: #5cd678; }
+    .badge-low { background: rgba(217, 56, 41, 0.25); color: #ff7b6e; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; width: 100%; max-width: 420px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+
+    .ticket-paper {
+      background: #fff; color: #111; padding: 16px; border-radius: 8px;
+      font-family: "Courier New", monospace; font-size: 0.85rem;
+    }
+    .ticket-line { display: flex; justify-content: space-between; margin: 4px 0; }
+  </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
     <h1>DONDE GIO</h1>
-    <span>Comidas Rápidas • Excelencia y Calidad</span>
+    <p><span class="sync-badge" id="syncDot"></span>Comidas Rápidas • Sincronizado</p>
   </div>
-  <button class="order-badge" onclick="switchTab('pedido')">Comanda (<span id="header-count">0</span>)</button>
+  <button class="btn-comanda" onclick="switchTab('pedido')">Comanda (<span id="comandaCount">0</span>)</button>
 </header>
 
-<div class="tabs">
-  <button class="tab-btn active" id="tab-menu" onclick="switchTab('menu')">1. Menú</button>
-  <button class="tab-btn" id="tab-pedido" onclick="switchTab('pedido')">2. Pedido</button>
-  <button class="tab-btn" id="tab-ticket" onclick="switchTab('ticket')">3. Ticket</button>
-  <button class="tab-btn" id="tab-control" onclick="switchTab('control')">4. Control</button>
-</div>
+<nav class="tabs">
+  <button class="active" data-tab="menu" onclick="switchTab('menu')">1. Menú</button>
+  <button data-tab="mesas" onclick="switchTab('mesas')">2. Mesas</button>
+  <button data-tab="pedido" onclick="switchTab('pedido')">3. Pedido</button>
+  <button data-tab="ventas" onclick="switchTab('ventas')">4. Ventas</button>
+  <button data-tab="inventario" onclick="switchTab('inventario')">5. Stock</button>
+</nav>
 
-<!-- TAB 1: MENU -->
-<div class="section active" id="sec-menu" style="padding:0;">
-  <div class="cat-bar" id="cat-bar"></div>
-  <div class="search-box">
-    <input type="text" id="search-input" placeholder="Buscar producto (ej. Suizo, Salvajada, Coca)..." oninput="renderMenu()">
-  </div>
-  <div class="menu-grid" id="menu-grid"></div>
-</div>
+<main>
+  <!-- 1. MENÚ -->
+  <section id="tab-menu" class="section active">
+    <div class="card">
+      <div class="card-title">
+        <span>🍔 Carta y Combos</span>
+        <button class="btn btn-sm" onclick="openProductModal()">+ Producto / Combo</button>
+      </div>
+      <div class="cat-bar" id="catBar"></div>
+      <input type="text" id="searchMenu" placeholder="Buscar producto o combo..." oninput="renderMenu()" style="margin-bottom:10px;" />
+      <div id="menuList"></div>
+    </div>
+  </section>
 
-<!-- TAB 2: PEDIDO -->
-<div class="section" id="sec-pedido">
-  <div class="card-box">
-    <h3>Tipo de Servicio</h3>
-    <div class="mode-switch">
-      <div class="mode-btn active" id="btn-mesa" onclick="setMode('MESA')">🍽️ Dentro del Negocio</div>
-      <div class="mode-btn" id="btn-domicilio" onclick="setMode('DOMICILIO')">🛵 Domicilio</div>
+  <!-- 2. MESAS -->
+  <section id="tab-mesas" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>🍽️ Control de Mesas</span>
+        <button class="btn btn-sm" onclick="addMesa()">+ Añadir Mesa</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Toca una mesa para agregar productos o cobrar su cuenta.</p>
+      <div class="mesas-grid" id="mesasGrid"></div>
+    </div>
+    <div id="mesaDetalleCard" class="card" style="display:none;"></div>
+  </section>
+
+  <!-- 3. PEDIDO ACTUAL -->
+  <section id="tab-pedido" class="section">
+    <div class="card">
+      <div class="card-title"><span>🧾 Pedido en Curso</span></div>
+      <div class="form-group">
+        <label>Destino del pedido</label>
+        <select id="tipoPedido" onchange="toggleDestinoFields()">
+          <option value="mesa">En el Negocio (Mesa)</option>
+          <option value="domicilio">Domicilio</option>
+        </select>
+      </div>
+      <div class="form-group" id="selectMesaGroup">
+        <label>Seleccionar Mesa</label>
+        <select id="mesaSelect"></select>
+      </div>
+      <div id="domicilioFields" style="display:none;">
+        <div class="form-group">
+          <label>Cliente / Dirección</label>
+          <input type="text" id="clienteDomicilio" placeholder="Nombre, dirección y teléfono" />
+        </div>
+        <div class="form-group">
+          <label>Valor del Domicilio ($)</label>
+          <input type="number" id="valorFlete" value="0" oninput="renderCart()" />
+        </div>
+      </div>
+
+      <div id="cartItems" style="margin: 12px 0;"></div>
+
+      <div class="form-group">
+        <label>Método de Pago</label>
+        <select id="metodoPago">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Nequi / Transf">Nequi / Transferencia</option>
+        </select>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; margin:12px 0; color:var(--gold);">
+        <span>TOTAL:</span>
+        <span id="cartTotal">$0</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <button class="btn btn-outline" id="btnGuardarMesa" onclick="guardarEnMesa()">Guardar en Mesa</button>
+        <button class="btn btn-green" onclick="registrarVentaDirecta()">Cobrar Ahora</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. RESUMEN DE VENTAS APARTE CON BÚSQUEDA POR DÍA -->
+  <section id="tab-ventas" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Resumen de Ventas</span>
+        <input type="date" id="fechaFiltro" onchange="renderVentas()" style="width:auto; padding:6px 10px; font-size:0.82rem;" />
+      </div>
+      <div class="kpi-main">
+        <div style="font-size:0.75rem; color:var(--muted); font-weight:700;" id="labelFechaResumen">TOTAL VENDIDO</div>
+        <div class="big" id="totalVendidoDia">$0</div>
+        <div style="font-size:0.82rem; color:var(--muted);" id="desglosePagoDia">Efectivo: $0 • Nequi/Transf: $0</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">🍽️ EN EL NEGOCIO</div>
+          <div class="val" id="totalNegocioDia">$0</div>
+          <div style="font-size:0.78rem; color:var(--muted);" id="countNegocioDia">0 pedidos</div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">🛵 DOMICILIOS</div>
+          <div class="val" id="totalDomiDia">$0</div>
+          <div style="font-size:0.78rem; color:var(--muted);" id="countDomiDia">0 envíos ($0 fletes)</div>
+        </div>
+      </div>
     </div>
 
-    <div class="form-row" id="fields-mesa">
-      <input type="text" id="mesa-num" placeholder="Número de Mesa o Nombre (ej. Mesa 1)" oninput="updateTicket()">
+    <div class="card">
+      <div class="card-title"><span>📜 Historial de Pedidos del Día</span></div>
+      <div id="historialVentasList"></div>
     </div>
+  </section>
 
-    <div class="form-row" id="fields-domicilio" style="display:none;">
-      <input type="text" id="dom-cliente" placeholder="Nombre del cliente" oninput="updateTicket()">
-      <input type="tel" id="dom-tel" placeholder="Teléfono / WhatsApp" oninput="updateTicket()">
-      <input type="text" id="dom-dir" placeholder="Dirección exacta y barrio" oninput="updateTicket()">
-      <input type="number" id="dom-valor" placeholder="Valor del domicilio (ej. 3000)" oninput="updateCartUI()">
+  <!-- 5. INVENTARIO -->
+  <section id="tab-inventario" class="section">
+    <div class="card">
+      <div class="card-title"><span>📦 Inventario Disponible</span></div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Si el nombre coincide con un producto del menú, se descuenta al registrar la venta.</p>
+      <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:6px; margin-bottom:12px;">
+        <input type="text" id="invNombre" placeholder="Producto (ej. Agua)" />
+        <input type="number" id="invCant" placeholder="Cant." />
+        <button class="btn" onclick="addInventario()">+ Añadir</button>
+      </div>
+      <div id="inventarioList"></div>
     </div>
+  </section>
+</main>
 
-    <div class="form-row" style="margin-top:8px;">
-      <select id="pago-metodo" onchange="updateTicket()">
-        <option value="Efectivo">Pago: Efectivo</option>
-        <option value="Nequi">Pago: Nequi</option>
-        <option value="Transferencia">Pago: Transferencia</option>
+<!-- MODAL EDITAR / AGREGAR PRODUCTO O COMBO -->
+<div class="modal-bg" id="productModal">
+  <div class="modal">
+    <div class="card-title">
+      <span id="modalProdTitle">Agregar Producto / Combo</span>
+      <button class="qty-btn" onclick="closeProductModal()">✕</button>
+    </div>
+    <input type="hidden" id="editProdId" />
+    <div class="form-group">
+      <label>Categoría</label>
+      <select id="prodCat">
+        <option value="Combos">Combos</option>
+        <option value="Perros">Perros</option>
+        <option value="Hamburguesas">Hamburguesas</option>
+        <option value="Salchipapas y Salvajadas">Salchipapas y Salvajadas</option>
+        <option value="Bebidas">Bebidas</option>
       </select>
     </div>
-  </div>
-
-  <div class="card-box">
-    <h3>Productos en la Comanda</h3>
-    <div id="cart-list">
-      <p style="color:var(--muted); font-size:0.9rem;">Aún no has agregado productos.</p>
+    <div class="form-group">
+      <label>Nombre del Producto o Combo</label>
+      <input type="text" id="prodName" placeholder="Ej. Combo Especial 2P" />
     </div>
-
-    <div id="cart-summary" style="display:none; margin-top:12px;">
-      <div class="totals-row"><span>Subtotal productos:</span><span id="sub-productos">$0</span></div>
-      <div class="totals-row" id="row-domicilio" style="display:none;"><span>Valor domicilio:</span><span id="sub-domicilio">$0</span></div>
-      <div class="totals-row grand"><span>TOTAL A PAGAR:</span><span id="total-general">$0</span></div>
-
-      <div class="action-grid">
-        <button class="btn-secondary" onclick="switchTab('ticket')">Ver Ticket</button>
-        <button class="btn-primary" onclick="registerSaleAndReset()">✅ Registrar Venta</button>
-      </div>
-      <button class="btn-danger" onclick="clearOrder()">Limpiar sin guardar</button>
+    <div class="form-group">
+      <label>Descripción (opcional)</label>
+      <input type="text" id="prodDesc" placeholder="Qué incluye..." />
+    </div>
+    <div class="form-group">
+      <label>Precio ($)</label>
+      <input type="number" id="prodPrice" placeholder="Ej. 25000" />
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-red" id="btnDeleteProd" style="display:none;" onclick="deleteProduct()">Eliminar</button>
+      <button class="btn" style="flex:1;" onclick="saveProduct()">Guardar Cambios</button>
     </div>
   </div>
 </div>
 
-<!-- TAB 3: TICKET -->
-<div class="section" id="sec-ticket">
-  <div class="ticket-paper" id="printable-ticket"></div>
-  <div class="action-grid" style="max-width:340px; margin: 14px auto 0;">
-    <button class="btn-primary" onclick="printTicket()">🖨️ Imprimir Ticket</button>
-    <button class="btn-secondary" onclick="shareWhatsApp()">📲 Enviar WhatsApp</button>
-  </div>
-  <div style="max-width:340px; margin: 10px auto 0;">
-    <button class="btn-primary" style="width:100%;" onclick="registerSaleAndReset()">✅ Guardar Venta y Nuevo Pedido</button>
-  </div>
-</div>
-
-<!-- TAB 4: CONTROL DE VENTAS E INVENTARIO -->
-<div class="section" id="sec-control">
-  <div class="card-box">
-    <h3>📊 Resumen de Ventas del Turno</h3>
-    <div class="stats-grid" id="sales-stats"></div>
-  </div>
-
-  <div class="card-box">
-    <h3>📦 Inventario Disponible</h3>
-    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Si el nombre coincide con un producto o bebida del menú, se descuenta automáticamente al registrar la venta.</p>
-    <div class="inv-add-row">
-      <input type="text" id="inv-name" list="menu-suggestions" placeholder="Producto o insumo..." style="flex:2;">
-      <datalist id="menu-suggestions"></datalist>
-      <input type="number" id="inv-qty" placeholder="Cant." style="width:72px;">
-      <button class="btn-add" onclick="addInventoryItem()">+ Añadir</button>
+<!-- MODAL TICKET -->
+<div class="modal-bg" id="ticketModal">
+  <div class="modal">
+    <div class="ticket-paper" id="ticketContent"></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:12px;">
+      <button class="btn btn-green" onclick="compartirWhatsApp()">WhatsApp</button>
+      <button class="btn" onclick="document.getElementById('ticketModal').classList.remove('open')">Cerrar</button>
     </div>
-    <div id="inventory-list"></div>
-  </div>
-
-  <div class="card-box">
-    <h3>🧾 Historial de Pedidos Vendidos</h3>
-    <div id="sales-history"></div>
-    <button class="btn-danger" onclick="resetShift()">🔄 Cerrar Turno / Reiniciar Ventas del Día</button>
-  </div>
-</div>
-
-<!-- BOTTOM BAR -->
-<div class="bottom-bar" id="bottom-bar">
-  <div class="bottom-total">
-    <span id="bottom-items">0 productos</span>
-    <strong id="bottom-price">$0</strong>
-  </div>
-  <button class="bottom-btn" onclick="switchTab('pedido')">Ver Comanda →</button>
-</div>
-
-<!-- MODAL PERSONALIZAR PRODUCTO -->
-<div class="modal-backdrop" id="item-modal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 id="modal-title" style="color:var(--gold); font-size:1.1rem;">Personalizar</h3>
-      <button onclick="closeModal()" style="background:none; border:none; color:#fff; font-size:1.4rem; cursor:pointer;">✕</button>
-    </div>
-    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Selecciona adicionales para este producto:</p>
-    <div id="modal-addons"></div>
-
-    <p style="font-size:0.85rem; color:var(--muted); margin:10px 0 4px;">Notas o exclusiones de cocina:</p>
-    <div class="quick-tags">
-      <span class="q-tag" onclick="addTag('Sin cebolla')">Sin cebolla</span>
-      <span class="q-tag" onclick="addTag('Sin salsas')">Sin salsas</span>
-      <span class="q-tag" onclick="addTag('Salsas aparte')">Salsas aparte</span>
-      <span class="q-tag" onclick="addTag('Sin ripio')">Sin ripio</span>
-      <span class="q-tag" onclick="addTag('Sin lechuga')">Sin lechuga</span>
-    </div>
-    <input type="text" id="modal-note" placeholder="Escribe otra nota (ej. bien asado)..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-top:6px;">
-
-    <button class="btn-secondary" style="width:100%; margin-top:14px;" onclick="confirmItem()">Guardar en Comanda</button>
   </div>
 </div>
 
 <script>
-const MENU = [
-  { id: 'sal1', cat: 'Salchipapa', name: 'Salchipapa Sencilla', price: 14000 },
-  { id: 'sal2', cat: 'Salchipapa', name: 'Salchi Mozzarella', price: 18000 },
-  { id: 'sal3', cat: 'Salchipapa', name: 'Salchi Maíz', price: 17000 },
-  { id: 'sal4', cat: 'Salchipapa', name: 'Salchi Chorizo', price: 18000 },
-  { id: 'sal5', cat: 'Salchipapa', name: 'Salchi Butifarra', price: 18000 },
-  { id: 'sal6', cat: 'Salchipapa', name: 'Salchi Pollo', price: 22000 },
-  { id: 'sal7', cat: 'Salchipapa', name: 'Salchi Cerdo', price: 22000 },
-  { id: 'sal8', cat: 'Salchipapa', name: 'Salchi Suiza', price: 22000 },
-  { id: 'sal9', cat: 'Salchipapa', name: 'Salchi Ranchera', price: 22000 },
-  { id: 'sal10', cat: 'Salchipapa', name: 'Salchi Mixta', price: 25000 },
-  { id: 'sal11', cat: 'Salchipapa', name: 'Salchipapa Media Especial', price: 28000, desc: 'Pollo, cerdo, chorizo, butifarra y mozzarella' },
-  { id: 'sal12', cat: 'Salchipapa', name: 'Especial para Dos Personas', price: 35000, desc: 'Pollo, cerdo, chorizo, butifarra y mozzarella' },
+  const DB_URL = "https://donde-gio-pedidos-default-rtdb.firebaseio.com";
 
-  { id: 'per1', cat: 'Perros', name: 'Perro Sencillo', price: 7000 },
-  { id: 'per2', cat: 'Perros', name: 'Perro Mozzarella', price: 8000 },
-  { id: 'per3', cat: 'Perros', name: 'Perro Plancha', price: 8000 },
-  { id: 'per4', cat: 'Perros', name: 'Gemelo Mozzarella', price: 13000 },
-  { id: 'per5', cat: 'Perros', name: 'Perro Hawaiano', price: 13000 },
-  { id: 'per6', cat: 'Perros', name: 'Medio Suizo', price: 13000 },
-  { id: 'per7', cat: 'Perros', name: 'Chori Perro', price: 14000 },
-  { id: 'per8', cat: 'Perros', name: 'Butiperro', price: 14000 },
-  { id: 'per9', cat: 'Perros', name: 'Perro Ranchero', price: 16000 },
-  { id: 'per10', cat: 'Perros', name: 'Perro Suizo', price: 16000 },
-  { id: 'per11', cat: 'Perros', name: 'Perro Pollo', price: 16000 },
-  { id: 'per12', cat: 'Perros', name: 'Perro Cerdo', price: 16000 },
-  { id: 'per13', cat: 'Perros', name: 'Perro Especial', price: 28000 },
+  let appData = {
+    menu: [],
+    mesas: {},
+    ventas: {},
+    inventario: {}
+  };
+  let cart = [];
+  let activeCategory = "Todos";
+  let selectedMesaId = "mesa_1";
+  let lastTicketText = "";
 
-  { id: 'ham1', cat: 'Hamburguesas', name: 'Hamburguesa Pollo', price: 22000, desc: 'Con papa a la francesa' },
-  { id: 'ham2', cat: 'Hamburguesas', name: 'Hamburguesa Carne', price: 25000, desc: 'Con papa a la francesa' },
-  { id: 'ham3', cat: 'Hamburguesas', name: 'Hamburguesa Cerdo', price: 22000, desc: 'Con papa a la francesa' },
-  { id: 'ham4', cat: 'Hamburguesas', name: 'Hamburguesa Especial', price: 30000, desc: 'Pollo, cerdo, suiza, mozzarella y tocineta + papas' },
-
-  { id: 'chu1', cat: 'Chuzos', name: 'Chuzo Pollo', price: 22000, desc: 'En picada con bollos' },
-  { id: 'chu2', cat: 'Chuzos', name: 'Chuzo Cerdo', price: 22000, desc: 'En picada con bollos' },
-  { id: 'chu3', cat: 'Chuzos', name: 'Chuzo Pollo Mazorca', price: 25000, desc: 'En picada con bollos' },
-  { id: 'chu4', cat: 'Chuzos', name: 'Chuzo Mixta', price: 25000, desc: 'En picada con bollos' },
-  { id: 'chu5', cat: 'Chuzos', name: 'Chuzo Pollo Suiza', price: 25000, desc: 'En picada con bollos' },
-  { id: 'chu6', cat: 'Chuzos', name: 'Chuzo Suiza', price: 22000, desc: 'En picada con bollos' },
-  { id: 'chu7', cat: 'Chuzos', name: 'Chuzo Chorizo Butifarra', price: 22000, desc: 'En picada con bollos' },
-  { id: 'chu8', cat: 'Chuzos', name: 'Media Especial Gio', price: 28000, desc: 'Pollo, cerdo, chorizo, butifarra y mazorca' },
-  { id: 'chu9', cat: 'Chuzos', name: 'Picada Especial', price: 35000, desc: 'Pollo, cerdo, chorizo, butifarra y mozzarella' },
-
-  { id: 'maz1', cat: 'Mazorcas', name: 'Mazorca Mozzarella', price: 18000, desc: 'Desgranada gratinada' },
-  { id: 'maz2', cat: 'Mazorcas', name: 'Mazorca Pollo', price: 22000, desc: 'Desgranada gratinada' },
-  { id: 'maz3', cat: 'Mazorcas', name: 'Mazorca Cerdo', price: 22000, desc: 'Desgranada gratinada' },
-  { id: 'maz4', cat: 'Mazorcas', name: 'Mazorca Pollo Suiza', price: 24000, desc: 'Desgranada gratinada' },
-  { id: 'maz5', cat: 'Mazorcas', name: 'Mazorca Ranchera', price: 22000, desc: 'Desgranada gratinada' },
-  { id: 'maz6', cat: 'Mazorcas', name: 'Mazorca Mixta', price: 26000, desc: 'Desgranada gratinada' },
-  { id: 'maz7', cat: 'Mazorcas', name: 'Mazorca Media Especial Gio', price: 28000, desc: 'Pollo, cerdo, chorizo, butifarra y mazorca' },
-
-  { id: 'sv1', cat: 'Salvajadas', name: 'Salvajada (3 Personas)', price: 45000 },
-  { id: 'sv2', cat: 'Salvajadas', name: 'Salvajada (4 Personas)', price: 65000 },
-  { id: 'sv3', cat: 'Salvajadas', name: 'Salvajada Familiar', price: 75000 },
-
-  { id: 'snd1', cat: 'Sándwich', name: 'Sándwich Pollo', price: 19000 },
-  { id: 'snd2', cat: 'Sándwich', name: 'Sándwich Suizo', price: 18000 },
-  { id: 'snd3', cat: 'Sándwich', name: 'Sándwich Pollo Cerdo', price: 22000 },
-  { id: 'snd4', cat: 'Sándwich', name: 'Sándwich Ranchera', price: 18000 },
-  { id: 'snd5', cat: 'Sándwich', name: 'Sándwich Cubano', price: 17000 },
-  { id: 'snd6', cat: 'Sándwich', name: 'Sándwich Pollo Ranchera', price: 22000 },
-  { id: 'snd7', cat: 'Sándwich', name: 'Sándwich Pollo Tocineta', price: 20000 },
-
-  { id: 'beb1', cat: 'Bebidas', name: 'Coca Cola 400ml', price: 4500 },
-  { id: 'beb2', cat: 'Bebidas', name: 'Agua', price: 3000 },
-  { id: 'beb3', cat: 'Bebidas', name: 'Agua con Gas 400ml', price: 4000 },
-  { id: 'beb4', cat: 'Bebidas', name: 'Postobón 400ml', price: 4000 },
-  { id: 'beb5', cat: 'Bebidas', name: 'Cola 400ml', price: 4000 },
-  { id: 'beb6', cat: 'Bebidas', name: 'Coca Cola 1.5 Litros', price: 9000 },
-  { id: 'beb7', cat: 'Bebidas', name: 'Jugo Hit 400ml', price: 4500 },
-
-  { id: 'adi1', cat: 'Adicionales', name: 'Adic. Porción de Papas', price: 7000 },
-  { id: 'adi2', cat: 'Adicionales', name: 'Adic. Pollo', price: 8000 },
-  { id: 'adi3', cat: 'Adicionales', name: 'Adic. Mozzarella', price: 6000 },
-  { id: 'adi4', cat: 'Adicionales', name: 'Adic. Mazorca', price: 6000 }
-];
-
-const ADDONS = [
-  { id: 'ad_papas', name: 'Porción de Papas', price: 7000 },
-  { id: 'ad_pollo', name: 'Pollo', price: 8000 },
-  { id: 'ad_mozz', name: 'Mozzarella', price: 6000 },
-  { id: 'ad_maz', name: 'Mazorca', price: 6000 }
-];
-
-let selectedCat = 'Todos';
-let serviceMode = 'MESA';
-let cart = [];
-let orderCounter = parseInt(localStorage.getItem('gio_order_num') || '1', 10);
-let editingCartIndex = null;
-let pendingMenuItem = null;
-
-let salesLog = JSON.parse(localStorage.getItem('gio_sales_log') || '[]');
-let inventory = JSON.parse(localStorage.getItem('gio_inventory') || JSON.stringify([
-  { name: 'Coca Cola 400ml', qty: 24 },
-  { name: 'Postobón 400ml', qty: 24 },
-  { name: 'Coca Cola 1.5 Litros', qty: 10 },
-  { name: 'Agua', qty: 20 },
-  { name: 'Pan de Perro', qty: 40 },
-  { name: 'Pan Hamburguesa', qty: 20 },
-  { name: 'Salchicha Suiza', qty: 25 }
-]));
-
-function saveStorage() {
-  localStorage.setItem('gio_sales_log', JSON.stringify(salesLog));
-  localStorage.setItem('gio_inventory', JSON.stringify(inventory));
-}
-
-function formatCOP(val) {
-  return '$' + Number(val).toLocaleString('es-CO');
-}
-
-function switchTab(tab) {
-  ['menu', 'pedido', 'ticket', 'control'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-    document.getElementById('sec-' + t).classList.toggle('active', t === tab);
-  });
-  document.getElementById('bottom-bar').style.display = (tab === 'menu') ? 'flex' : 'none';
-  if (tab === 'ticket') updateTicket();
-  if (tab === 'control') renderControl();
-}
-
-function initCategories() {
-  const cats = ['Todos', ...new Set(MENU.map(m => m.cat))];
-  const bar = document.getElementById('cat-bar');
-  bar.innerHTML = cats.map(c => `
-    <button class="cat-pill ${c === selectedCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>
-  `).join('');
-
-  const datalist = document.getElementById('menu-suggestions');
-  if (datalist) {
-    datalist.innerHTML = MENU.map(m => `<option value="${m.name}">`).join('');
+  function getTodayStr() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now - offset).toISOString().split("T")[0];
   }
-}
 
-function selectCat(cat) {
-  selectedCat = cat;
-  initCategories();
-  renderMenu();
-}
+  function formatMoney(n) {
+    return "$" + (Number(n) || 0).toLocaleString("es-CO");
+  }
 
-function renderMenu() {
-  const query = document.getElementById('search-input').value.toLowerCase().trim();
-  const grid = document.getElementById('menu-grid');
-  const filtered = MENU.filter(item => {
-    const matchCat = selectedCat === 'Todos' || item.cat === selectedCat;
-    const matchText = item.name.toLowerCase().includes(query) || (item.desc && item.desc.toLowerCase().includes(query));
-    return matchCat && matchText;
-  });
+  const DEFAULT_MENU = [
+    { id: "c1", cat: "Combos", name: "Combo Perro Suizo + Gaseosa Personal Postobón", desc: "1 Perro Suizo + Gaseosa Personal", price: 16000 },
+    { id: "c2", cat: "Combos", name: "Combo Mixto Oferta", desc: "Hamburguesa Pollo/Cerdo + Papas + Perro Suizo + 2 Gaseosas", price: 38000 },
+    { id: "c3", cat: "Combos", name: "Combo Salchipapa Especial 2P + 1L Postobón", desc: "Salchipapa Especial para 2 personas + 1 Litro Gratis", price: 35000 },
+    { id: "c4", cat: "Combos", name: "Combo 4 Perros Mozzarella + Econo Litro", desc: "4 Perros Mozzarella + Econo Litro Postobón", price: 32000 },
+    { id: "c5", cat: "Combos", name: "Combo 1 Salvajada 2P + Econo Litro", desc: "1 Salvajada para 2 personas + Econo Litro Postobón", price: 35000 },
+    { id: "p1", cat: "Perros", name: "Perro Suizo", desc: "Salchicha suiza, queso mozzarella, ripio y salsas", price: 14000 },
+    { id: "p2", cat: "Perros", name: "Perro Sencillo", desc: "Salchicha tradicional, queso, ripio y salsas", price: 9000 },
+    { id: "h1", cat: "Hamburguesas", name: "Hamburguesa Especial", desc: "Carne artesanal, tocineta, queso cheddar, vegetales y papas", price: 18000 },
+    { id: "s1", cat: "Salchipapas y Salvajadas", name: "Salvajada 2 Personas", desc: "Papas, carnes mixtas, queso fundido y salsas de la casa", price: 32000 },
+    { id: "b1", cat: "Bebidas", name: "Postobón 400ml", desc: "Personal", price: 3500 },
+    { id: "b2", cat: "Bebidas", name: "Coca Cola 400ml", desc: "Personal", price: 4000 },
+    { id: "b3", cat: "Bebidas", name: "Coca Cola 1.5 Litros", desc: "Familiar", price: 8000 },
+    { id: "b4", cat: "Bebidas", name: "Agua", desc: "Botella", price: 2500 }
+  ];
 
-  grid.innerHTML = filtered.map(item => `
-    <div class="item-card">
-      <div>
-        <div class="item-cat">${item.cat}</div>
-        <div class="item-name">${item.name}</div>
-        ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ''}
+  const DEFAULT_MESAS = {
+    mesa_1: { numero: 1, nombre: "Mesa 1", items: [] },
+    mesa_2: { numero: 2, nombre: "Mesa 2", items: [] },
+    mesa_3: { numero: 3, nombre: "Mesa 3", items: [] }
+  };
+
+  async function syncFromCloud() {
+    try {
+      const res = await fetch(`${DB_URL}/.json`);
+      const data = await res.json();
+      document.getElementById("syncDot").style.background = "#28a745";
+
+      if (!data || !data.menu) {
+        await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(DEFAULT_MENU) });
+        appData.menu = DEFAULT_MENU;
+      } else {
+        appData.menu = Array.isArray(data.menu) ? data.menu.filter(Boolean) : Object.values(data.menu);
+      }
+
+      if (!data || !data.mesas) {
+        await fetch(`${DB_URL}/mesas.json`, { method: "PUT", body: JSON.stringify(DEFAULT_MESAS) });
+        appData.mesas = DEFAULT_MESAS;
+      } else {
+        appData.mesas = data.mesas;
+      }
+
+      appData.ventas = (data && data.ventas) ? data.ventas : {};
+      appData.inventario = (data && data.inventario) ? data.inventario : {};
+
+      renderAll();
+    } catch (e) {
+      document.getElementById("syncDot").style.background = "#d93829";
+    }
+  }
+
+  function renderAll() {
+    renderMenu();
+    renderMesas();
+    renderVentas();
+    renderInventario();
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+    if (tab === "ventas") renderVentas();
+  }
+
+  function renderMenu() {
+    const cats = ["Todos", "Combos", "Perros", "Hamburguesas", "Salchipapas y Salvajadas", "Bebidas"];
+    document.getElementById("catBar").innerHTML = cats.map(c =>
+      `<button class="cat-pill ${activeCategory === c ? 'active' : ''}" onclick="activeCategory='${c}';renderMenu()">${c}</button>`
+    ).join("");
+
+    const q = document.getElementById("searchMenu").value.toLowerCase();
+    const filtered = appData.menu.filter(p =>
+      (activeCategory === "Todos" || p.cat === activeCategory) &&
+      (p.name.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q))
+    );
+
+    document.getElementById("menuList").innerHTML = filtered.map(p => `
+      <div class="menu-item">
+        <div class="menu-info">
+          <h4>${p.name}</h4>
+          ${p.desc ? `<small>${p.desc}</small>` : ""}
+          <span>${formatMoney(p.price)}</span>
+        </div>
+        <div class="menu-actions">
+          <button class="qty-btn" title="Editar" onclick="openProductModal('${p.id}')">✏️</button>
+          <button class="qty-btn add" onclick="addToCart('${p.id}')">+</button>
+        </div>
       </div>
-      <div class="item-footer">
-        <span class="item-price">${formatCOP(item.price)}</span>
-        <button class="btn-add" onclick="openAddModal('${item.id}')">+ Agregar</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openAddModal(menuId) {
-  pendingMenuItem = MENU.find(m => m.id === menuId);
-  editingCartIndex = null;
-  document.getElementById('modal-title').textContent = pendingMenuItem.name;
-  document.getElementById('modal-note').value = '';
-  renderModalAddons([]);
-  document.getElementById('item-modal').classList.add('open');
-}
-
-function openEditModal(index) {
-  editingCartIndex = index;
-  const entry = cart[index];
-  pendingMenuItem = entry.item;
-  document.getElementById('modal-title').textContent = 'Editar: ' + entry.item.name;
-  document.getElementById('modal-note').value = entry.note || '';
-  renderModalAddons(entry.addons.map(a => a.id));
-  document.getElementById('item-modal').classList.add('open');
-}
-
-function renderModalAddons(selectedIds) {
-  const container = document.getElementById('modal-addons');
-  container.innerHTML = ADDONS.map(a => `
-    <label class="addon-option">
-      <span>${a.name} (+${formatCOP(a.price)})</span>
-      <input type="checkbox" value="${a.id}" ${selectedIds.includes(a.id) ? 'checked' : ''}>
-    </label>
-  `).join('');
-}
-
-function addTag(text) {
-  const input = document.getElementById('modal-note');
-  input.value = input.value ? input.value + ', ' + text : text;
-}
-
-function closeModal() {
-  document.getElementById('item-modal').classList.remove('open');
-}
-
-function confirmItem() {
-  const checked = Array.from(document.querySelectorAll('#modal-addons input:checked')).map(cb => {
-    return ADDONS.find(a => a.id === cb.value);
-  });
-  const note = document.getElementById('modal-note').value.trim();
-
-  if (editingCartIndex !== null) {
-    cart[editingCartIndex].addons = checked;
-    cart[editingCartIndex].note = note;
-  } else {
-    cart.push({
-      item: pendingMenuItem,
-      qty: 1,
-      addons: checked,
-      note: note
-    });
+    `).join("") || `<p style="color:var(--muted);text-align:center;padding:12px;">No hay productos en esta categoría.</p>`;
   }
-  closeModal();
-  updateCartUI();
-}
 
-function changeQty(index, delta) {
-  cart[index].qty += delta;
-  if (cart[index].qty <= 0) {
-    cart.splice(index, 1);
+  function openProductModal(id = null) {
+    const modal = document.getElementById("productModal");
+    if (id) {
+      const p = appData.menu.find(x => x.id === id);
+      document.getElementById("modalProdTitle").textContent = "Editar Producto / Precio";
+      document.getElementById("editProdId").value = p.id;
+      document.getElementById("prodCat").value = p.cat;
+      document.getElementById("prodName").value = p.name;
+      document.getElementById("prodDesc").value = p.desc || "";
+      document.getElementById("prodPrice").value = p.price;
+      document.getElementById("btnDeleteProd").style.display = "block";
+    } else {
+      document.getElementById("modalProdTitle").textContent = "Nuevo Producto o Combo";
+      document.getElementById("editProdId").value = "";
+      document.getElementById("prodCat").value = "Combos";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("btnDeleteProd").style.display = "none";
+    }
+    modal.classList.add("open");
   }
-  updateCartUI();
-}
 
-function setMode(mode) {
-  serviceMode = mode;
-  document.getElementById('btn-mesa').classList.toggle('active', mode === 'MESA');
-  document.getElementById('btn-domicilio').classList.toggle('active', mode === 'DOMICILIO');
-  document.getElementById('fields-mesa').style.display = mode === 'MESA' ? 'flex' : 'none';
-  document.getElementById('fields-domicilio').style.display = mode === 'DOMICILIO' ? 'flex' : 'none';
-  updateCartUI();
-}
+  function closeProductModal() {
+    document.getElementById("productModal").classList.remove("open");
+  }
 
-function getTotals() {
-  let prodSubtotal = 0;
-  let totalCount = 0;
-  cart.forEach(c => {
-    const addonsSum = c.addons.reduce((acc, a) => acc + a.price, 0);
-    prodSubtotal += (c.item.price + addonsSum) * c.qty;
-    totalCount += c.qty;
-  });
-  const domFee = serviceMode === 'DOMICILIO' ? (parseInt(document.getElementById('dom-valor').value, 10) || 0) : 0;
-  return { prodSubtotal, domFee, grandTotal: prodSubtotal + domFee, totalCount };
-}
+  async function saveProduct() {
+    const id = document.getElementById("editProdId").value;
+    const cat = document.getElementById("prodCat").value;
+    const name = document.getElementById("prodName").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+    const price = Number(document.getElementById("prodPrice").value);
+    if (!name || !price) return alert("Ingresa nombre y precio.");
 
-function updateCartUI() {
-  const { prodSubtotal, domFee, grandTotal, totalCount } = getTotals();
-  document.getElementById('header-count').textContent = totalCount;
-  document.getElementById('bottom-items').textContent = totalCount + (totalCount === 1 ? ' producto' : ' productos');
-  document.getElementById('bottom-price').textContent = formatCOP(grandTotal);
+    if (id) {
+      const idx = appData.menu.findIndex(x => x.id === id);
+      if (idx > -1) appData.menu[idx] = { id, cat, name, desc, price };
+    } else {
+      appData.menu.unshift({ id: "prod_" + Date.now(), cat, name, desc, price });
+    }
+    await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(appData.menu) });
+    closeProductModal();
+    renderMenu();
+  }
 
-  const list = document.getElementById('cart-list');
-  const summary = document.getElementById('cart-summary');
+  async function deleteProduct() {
+    const id = document.getElementById("editProdId").value;
+    if (!confirm("¿Eliminar este producto del menú?")) return;
+    appData.menu = appData.menu.filter(x => x.id !== id);
+    await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(appData.menu) });
+    closeProductModal();
+    renderMenu();
+  }
 
-  if (cart.length === 0) {
-    list.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Aún no has agregado productos.</p>';
-    summary.style.display = 'none';
-  } else {
-    summary.style.display = 'block';
-    list.innerHTML = cart.map((c, idx) => {
-      const unitTotal = c.item.price + c.addons.reduce((s, a) => s + a.price, 0);
+  function renderMesas() {
+    const keys = Object.keys(appData.mesas).sort((a, b) => appData.mesas[a].numero - appData.mesas[b].numero);
+    const grid = document.getElementById("mesasGrid");
+    const select = document.getElementById("mesaSelect");
+
+    select.innerHTML = keys.map(k => `<option value="${k}">${appData.mesas[k].nombre}</option>`).join("");
+    if (appData.mesas[selectedMesaId]) select.value = selectedMesaId;
+
+    grid.innerHTML = keys.map(k => {
+      const m = appData.mesas[k];
+      const items = m.items || [];
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const ocupada = items.length > 0;
       return `
-        <div class="cart-item">
-          <div class="cart-top">
-            <div>
-              <div class="cart-title">${c.qty}x ${c.item.name}</div>
-              ${c.addons.length ? `<div class="cart-sub">+ ${c.addons.map(a => a.name).join(', ')}</div>` : ''}
-              ${c.note ? `<div class="cart-note">Nota: ${c.note}</div>` : ''}
-            </div>
-            <div style="font-weight:800;">${formatCOP(unitTotal * c.qty)}</div>
-          </div>
-          <div class="qty-controls">
-            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-            <span style="font-weight:700; min-width:20px; text-align:center;">${c.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
-            <button class="btn-edit-item" onclick="openEditModal(${idx})">Editar / Notas</button>
-          </div>
+        <div class="mesa-box ${ocupada ? 'ocupada' : ''} ${selectedMesaId === k ? 'seleccionada' : ''}" onclick="selectMesa('${k}')">
+          <h4>${m.nombre}</h4>
+          <div class="estado" style="color:${ocupada ? '#ff7b6e' : '#5cd678'}">${ocupada ? 'Ocupada' : 'Libre'}</div>
+          <div class="total-mesa">${ocupada ? formatMoney(total) : '$0'}</div>
         </div>
       `;
-    }).join('');
+    }).join("");
+
+    renderMesaDetalle();
   }
 
-  document.getElementById('sub-productos').textContent = formatCOP(prodSubtotal);
-  document.getElementById('row-domicilio').style.display = serviceMode === 'DOMICILIO' ? 'flex' : 'none';
-  document.getElementById('sub-domicilio').textContent = formatCOP(domFee);
-  document.getElementById('total-general').textContent = formatCOP(grandTotal);
-  updateTicket();
-}
-
-function updateTicket() {
-  const { prodSubtotal, domFee, grandTotal } = getTotals();
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-  const dateStr = now.toLocaleDateString('es-CO');
-  const pago = document.getElementById('pago-metodo').value;
-
-  let serviceDetails = '';
-  if (serviceMode === 'MESA') {
-    const mesa = document.getElementById('mesa-num').value.trim() || 'Mostrador / Local';
-    serviceDetails = `<div class="t-bold">MODO: EN EL NEGOCIO</div><div>Ref: ${mesa}</div>`;
-  } else {
-    const cli = document.getElementById('dom-cliente').value.trim() || 'Cliente';
-    const tel = document.getElementById('dom-tel').value.trim();
-    const dir = document.getElementById('dom-dir').value.trim() || 'Sin dirección';
-    serviceDetails = `<div class="t-bold">MODO: DOMICILIO</div><div>Cliente: ${cli}</div>${tel ? `<div>Tel: ${tel}</div>` : ''}<div>Dir: ${dir}</div>`;
+  function selectMesa(k) {
+    selectedMesaId = k;
+    document.getElementById("mesaSelect").value = k;
+    renderMesas();
   }
 
-  const itemsHtml = cart.map(c => {
-    const unitTotal = c.item.price + c.addons.reduce((s, a) => s + a.price, 0);
-    return `
-      <div style="margin-bottom:4px;">
-        <div class="t-row t-bold"><span>${c.qty}x ${c.item.name}</span><span>${formatCOP(unitTotal * c.qty)}</span></div>
-        ${c.addons.map(a => `<div class="t-addon">+ ${a.name}</div>`).join('')}
-        ${c.note ? `<div class="t-addon">* ${c.note}</div>` : ''}
+  function renderMesaDetalle() {
+    const card = document.getElementById("mesaDetalleCard");
+    const m = appData.mesas[selectedMesaId];
+    if (!m) { card.style.display = "none"; return; }
+    const items = m.items || [];
+    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+    card.style.display = "block";
+    card.innerHTML = `
+      <div class="card-title">
+        <span>Cuenta ${m.nombre}</span>
+        <span>${formatMoney(total)}</span>
       </div>
+      ${items.length === 0 ? `<p style="color:var(--muted);font-size:0.85rem;">Esta mesa está libre. Agrega productos desde el Menú y presiona "Guardar en Mesa".</p>` : `
+        ${items.map((it, idx) => `
+          <div class="menu-item">
+            <div><strong>${it.qty}x</strong> ${it.name}</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>${formatMoney(it.price * it.qty)}</span>
+              <button class="qty-btn" onclick="removeItemFromMesa('${selectedMesaId}', ${idx})">✕</button>
+            </div>
+          </div>
+        `).join("")}
+        <div class="form-group" style="margin-top:12px;">
+          <label>Método de pago al cerrar mesa:</label>
+          <select id="pagoMesaSelect">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Nequi / Transf">Nequi / Transferencia</option>
+          </select>
+        </div>
+        <button class="btn btn-green" style="width:100%;" onclick="cobrarMesa('${selectedMesaId}')">Cobrar y Liberar ${m.nombre}</button>
+      `}
     `;
-  }).join('');
-
-  document.getElementById('printable-ticket').innerHTML = `
-    <div class="t-center">
-      <div class="t-bold t-xl">DONDE GIO</div>
-      <div>Comidas Rápidas • ¡Qué Sabor!</div>
-      <div>Soledad • WA: 301 8117177</div>
-    </div>
-    <div class="t-line"></div>
-    <div class="t-row"><span>Orden #${orderCounter}</span><span>${dateStr} ${timeStr}</span></div>
-    ${serviceDetails}
-    <div>Forma de pago: ${pago}</div>
-    <div class="t-line"></div>
-    ${itemsHtml || '<div class="t-center">Sin productos</div>'}
-    <div class="t-line"></div>
-    <div class="t-row"><span>Subtotal:</span><span>${formatCOP(prodSubtotal)}</span></div>
-    ${serviceMode === 'DOMICILIO' ? `<div class="t-row"><span>Domicilio:</span><span>${formatCOP(domFee)}</span></div>` : ''}
-    <div class="t-row t-bold t-lg" style="margin-top:4px;"><span>TOTAL:</span><span>${formatCOP(grandTotal)}</span></div>
-    <div class="t-line"></div>
-    <div class="t-center">¡Gracias por preferirnos!</div>
-  `;
-}
-
-function printTicket() {
-  updateTicket();
-  window.print();
-}
-
-function shareWhatsApp() {
-  if (cart.length === 0) return alert('Agrega productos primero.');
-  const { prodSubtotal, domFee, grandTotal } = getTotals();
-  const pago = document.getElementById('pago-metodo').value;
-  let lines = [`*DONDE GIO - PEDIDO #${orderCounter}*`];
-
-  if (serviceMode === 'MESA') {
-    lines.push(`*Local:* ${document.getElementById('mesa-num').value.trim() || 'En mesa'}`);
-  } else {
-    lines.push(`*Domicilio:* ${document.getElementById('dom-cliente').value.trim() || 'Cliente'}`);
-    if (document.getElementById('dom-tel').value.trim()) lines.push(`*Tel:* ${document.getElementById('dom-tel').value.trim()}`);
-    lines.push(`*Dir:* ${document.getElementById('dom-dir').value.trim() || 'Sin dirección'}`);
   }
 
-  lines.push('----------------');
-  cart.forEach(c => {
-    const unitTotal = c.item.price + c.addons.reduce((s, a) => s + a.price, 0);
-    lines.push(`${c.qty}x ${c.item.name} - ${formatCOP(unitTotal * c.qty)}`);
-    if (c.addons.length) lines.push(`   + ${c.addons.map(a => a.name).join(', ')}`);
-    if (c.note) lines.push(`   _Nota: ${c.note}_`);
-  });
-  lines.push('----------------');
-  if (serviceMode === 'DOMICILIO') {
-    lines.push(`Subtotal: ${formatCOP(prodSubtotal)}`);
-    lines.push(`Domicilio: ${formatCOP(domFee)}`);
+  async function addMesa() {
+    const nums = Object.values(appData.mesas).map(m => m.numero || 0);
+    const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
+    const key = "mesa_" + nextNum;
+    const nueva = { numero: nextNum, nombre: "Mesa " + nextNum, items: [] };
+    await fetch(`${DB_URL}/mesas/${key}.json`, { method: "PUT", body: JSON.stringify(nueva) });
+    syncFromCloud();
   }
-  lines.push(`*TOTAL: ${formatCOP(grandTotal)}* (${pago})`);
 
-  const url = 'https://wa.me/?text=' + encodeURIComponent(lines.join('
-'));
-  window.open(url, '_blank');
-}
-
-function registerSaleAndReset() {
-  if (cart.length === 0) return alert('No hay productos en la comanda para registrar.');
-  const { domFee, grandTotal } = getTotals();
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-  const pago = document.getElementById('pago-metodo').value;
-  const ref = serviceMode === 'MESA'
-    ? (document.getElementById('mesa-num').value.trim() || 'En Local')
-    : (document.getElementById('dom-cliente').value.trim() || 'Domicilio');
-
-  // Descontar automáticamente del inventario si coincide el nombre
-  cart.forEach(c => {
-    const invItem = inventory.find(i => i.name.toLowerCase() === c.item.name.toLowerCase());
-    if (invItem) {
-      invItem.qty = Math.max(0, invItem.qty - c.qty);
-    }
-  });
-
-  salesLog.unshift({
-    id: orderCounter,
-    time: timeStr,
-    mode: serviceMode,
-    ref: ref,
-    pago: pago,
-    domFee: domFee,
-    total: grandTotal,
-    items: cart.map(c => ({ name: c.item.name, qty: c.qty }))
-  });
-
-  orderCounter++;
-  localStorage.setItem('gio_order_num', String(orderCounter));
-  saveStorage();
-  resetFields();
-  alert('✅ Venta registrada en Control y descontada del inventario.');
-  switchTab('menu');
-}
-
-function clearOrder() {
-  if (confirm('¿Limpiar la comanda actual sin guardarla en ventas?')) {
-    resetFields();
-    switchTab('menu');
+  async function removeItemFromMesa(mesaKey, idx) {
+    const items = appData.mesas[mesaKey].items || [];
+    items.splice(idx, 1);
+    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify(items) });
+    syncFromCloud();
   }
-}
 
-function resetFields() {
-  cart = [];
-  document.getElementById('mesa-num').value = '';
-  document.getElementById('dom-cliente').value = '';
-  document.getElementById('dom-tel').value = '';
-  document.getElementById('dom-dir').value = '';
-  document.getElementById('dom-valor').value = '';
-  updateCartUI();
-}
-
-function addInventoryItem() {
-  const nameInput = document.getElementById('inv-name');
-  const qtyInput = document.getElementById('inv-qty');
-  const name = nameInput.value.trim();
-  const qty = parseInt(qtyInput.value, 10);
-  if (!name || isNaN(qty)) return alert('Escribe el nombre del producto y la cantidad.');
-
-  const existing = inventory.find(i => i.name.toLowerCase() === name.toLowerCase());
-  if (existing) {
-    existing.qty = qty;
-  } else {
-    inventory.push({ name, qty });
+  function addToCart(prodId) {
+    const p = appData.menu.find(x => x.id === prodId);
+    if (!p) return;
+    const existing = cart.find(x => x.id === prodId);
+    if (existing) existing.qty++;
+    else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+    renderCart();
   }
-  nameInput.value = '';
-  qtyInput.value = '';
-  saveStorage();
-  renderControl();
-}
 
-function adjustInv(idx, delta) {
-  inventory[idx].qty = Math.max(0, inventory[idx].qty + delta);
-  saveStorage();
-  renderControl();
-}
-
-function removeInv(idx) {
-  if (confirm('¿Quitar este producto del inventario?')) {
-    inventory.splice(idx, 1);
-    saveStorage();
-    renderControl();
+  function changeCartQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
   }
-}
 
-function deleteSale(idx) {
-  if (confirm('¿Eliminar esta venta del registro?')) {
-    salesLog.splice(idx, 1);
-    saveStorage();
-    renderControl();
+  function toggleDestinoFields() {
+    const tipo = document.getElementById("tipoPedido").value;
+    document.getElementById("selectMesaGroup").style.display = tipo === "mesa" ? "block" : "none";
+    document.getElementById("domicilioFields").style.display = tipo === "domicilio" ? "block" : "none";
+    document.getElementById("btnGuardarMesa").style.display = tipo === "mesa" ? "block" : "none";
+    renderCart();
   }
-}
 
-function resetShift() {
-  if (confirm('¿Seguro que deseas cerrar el turno y poner las ventas del día en $0? (El inventario actual se mantiene).')) {
-    salesLog = [];
-    saveStorage();
-    renderControl();
-  }
-}
+  function renderCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById("comandaCount").textContent = count;
 
-function renderControl() {
-  let totalGeneral = 0;
-  let totalLocal = 0;
-  let countLocal = 0;
-  let totalDom = 0;
-  let totalDomEnvios = 0;
-  let countDom = 0;
-  let totalEfectivo = 0;
-  let totalNequi = 0;
-
-  salesLog.forEach(s => {
-    totalGeneral += s.total;
-    if (s.mode === 'MESA') {
-      totalLocal += s.total;
-      countLocal++;
+    const container = document.getElementById("cartItems");
+    if (cart.length === 0) {
+      container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:12px;">Aún no has agregado productos.</p>`;
     } else {
-      totalDom += s.total;
-      totalDomEnvios += s.domFee;
-      countDom++;
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="menu-item">
+          <div class="menu-info">
+            <h4>${item.name}</h4>
+            <span>${formatMoney(item.price * item.qty)}</span>
+          </div>
+          <div class="menu-actions">
+            <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">-</button>
+            <strong>${item.qty}</strong>
+            <button class="qty-btn add" onclick="changeCartQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
     }
-    if (s.pago === 'Efectivo') totalEfectivo += s.total;
-    else totalNequi += s.total;
-  });
 
-  document.getElementById('sales-stats').innerHTML = `
-    <div class="stat-card full">
-      <div class="stat-label">Total Vendido Hoy (${salesLog.length} pedidos)</div>
-      <div class="stat-val" style="color:var(--gold); font-size:1.5rem;">${formatCOP(totalGeneral)}</div>
-      <div class="stat-sub">Efectivo: ${formatCOP(totalEfectivo)} • Nequi/Transf: ${formatCOP(totalNequi)}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">🍽️ En el Negocio</div>
-      <div class="stat-val">${formatCOP(totalLocal)}</div>
-      <div class="stat-sub">${countLocal} pedidos</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">🛵 Domicilios</div>
-      <div class="stat-val">${formatCOP(totalDom)}</div>
-      <div class="stat-sub">${countDom} envíos (${formatCOP(totalDomEnvios)} fletes)</div>
-    </div>
-  `;
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const flete = document.getElementById("tipoPedido").value === "domicilio" ? Number(document.getElementById("valorFlete").value || 0) : 0;
+    document.getElementById("cartTotal").textContent = formatMoney(subtotal + flete);
+  }
 
-  const invContainer = document.getElementById('inventory-list');
-  if (inventory.length === 0) {
-    invContainer.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">No hay productos en inventario.</p>';
-  } else {
-    invContainer.innerHTML = inventory.map((item, idx) => {
-      const isLow = item.qty <= 5;
+  async function guardarEnMesa() {
+    if (cart.length === 0) return alert("Agrega productos primero.");
+    const mesaKey = document.getElementById("mesaSelect").value;
+    const mesa = appData.mesas[mesaKey];
+    const currentItems = mesa.items || [];
+
+    cart.forEach(c => {
+      const found = currentItems.find(x => x.name === c.name);
+      if (found) found.qty += c.qty;
+      else currentItems.push({ ...c });
+    });
+
+    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify(currentItems) });
+    cart = [];
+    renderCart();
+    await syncFromCloud();
+    switchTab("mesas");
+    selectMesa(mesaKey);
+  }
+
+  async function cobrarMesa(mesaKey) {
+    const mesa = appData.mesas[mesaKey];
+    const items = mesa.items || [];
+    if (items.length === 0) return;
+    const metodo = document.getElementById("pagoMesaSelect").value;
+    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+    await registrarVentaEnNube({
+      fecha: getTodayStr(),
+      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
+      tipo: "mesa",
+      destino: mesa.nombre,
+      metodo,
+      flete: 0,
+      total,
+      items
+    });
+
+    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify([]) });
+    await syncFromCloud();
+  }
+
+  async function registrarVentaDirecta() {
+    if (cart.length === 0) return alert("Agrega productos primero.");
+    const tipo = document.getElementById("tipoPedido").value;
+    const metodo = document.getElementById("metodoPago").value;
+    const flete = tipo === "domicilio" ? Number(document.getElementById("valorFlete").value || 0) : 0;
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const destino = tipo === "mesa"
+      ? appData.mesas[document.getElementById("mesaSelect").value].nombre
+      : (document.getElementById("clienteDomicilio").value.trim() || "Domicilio");
+
+    await registrarVentaEnNube({
+      fecha: getTodayStr(),
+      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
+      tipo,
+      destino,
+      metodo,
+      flete,
+      total: subtotal + flete,
+      items: [...cart]
+    });
+
+    cart = [];
+    document.getElementById("clienteDomicilio").value = "";
+    document.getElementById("valorFlete").value = "0";
+    renderCart();
+    await syncFromCloud();
+  }
+
+  async function registrarVentaEnNube(venta) {
+    await fetch(`${DB_URL}/ventas.json`, { method: "POST", body: JSON.stringify(venta) });
+
+    const invKeys = Object.keys(appData.inventario);
+    for (const item of venta.items) {
+      const matchKey = invKeys.find(k => appData.inventario[k].name.toLowerCase() === item.name.toLowerCase());
+      if (matchKey) {
+        const nuevaCant = Math.max(0, Number(appData.inventario[matchKey].qty) - item.qty);
+        await fetch(`${DB_URL}/inventario/${matchKey}/qty.json`, { method: "PUT", body: JSON.stringify(nuevaCant) });
+      }
+    }
+
+    mostrarTicket(venta);
+  }
+
+  function mostrarTicket(v) {
+    const lines = v.items.map(i => `<div class="ticket-line"><span>${i.qty}x ${i.name}</span><span>${formatMoney(i.price * i.qty)}</span></div>`).join("");
+    document.getElementById("ticketContent").innerHTML = `
+      <div style="text-align:center;font-weight:bold;margin-bottom:8px;">
+        DONDE GIO • COMIDAS RÁPIDAS<br>
+        <small>${v.fecha} ${v.hora}</small><br>
+        <small>${v.destino} (${v.metodo})</small>
+      </div>
+      <hr style="margin:6px 0;">
+      ${lines}
+      ${v.flete > 0 ? `<div class="ticket-line"><span>Domicilio</span><span>${formatMoney(v.flete)}</span></div>` : ""}
+      <hr style="margin:6px 0;">
+      <div class="ticket-line" style="font-weight:bold;font-size:1rem;"><span>TOTAL</span><span>${formatMoney(v.total)}</span></div>
+    `;
+    lastTicketText = `*DONDE GIO*\nFecha: ${v.fecha} ${v.hora}\nDestino: ${v.destino}\nPago: ${v.metodo}\n\n` +
+      v.items.map(i => `• ${i.qty}x ${i.name}: ${formatMoney(i.price * i.qty)}`).join("\n") +
+      (v.flete > 0 ? `\n• Domicilio: ${formatMoney(v.flete)}` : "") +
+      `\n\n*TOTAL: ${formatMoney(v.total)}*`;
+    document.getElementById("ticketModal").classList.add("open");
+  }
+
+  function compartirWhatsApp() {
+    window.open("https://wa.me/?text=" + encodeURIComponent(lastTicketText), "_blank");
+  }
+
+  function renderVentas() {
+    const inputFecha = document.getElementById("fechaFiltro");
+    if (!inputFecha.value) inputFecha.value = getTodayStr();
+    const fechaSel = inputFecha.value;
+
+    const todas = Object.entries(appData.ventas || {}).map(([id, v]) => ({ id, ...v }));
+    const delDia = todas.filter(v => v.fecha === fechaSel).reverse();
+
+    let total = 0, efectivo = 0, nequi = 0, negocio = 0, countNegocio = 0, domi = 0, countDomi = 0, fletes = 0;
+
+    delDia.forEach(v => {
+      const val = Number(v.total) || 0;
+      total += val;
+      if (v.metodo === "Efectivo") efectivo += val;
+      else nequi += val;
+
+      if (v.tipo === "domicilio") {
+        domi += val;
+        countDomi++;
+        fletes += Number(v.flete) || 0;
+      } else {
+        negocio += val;
+        countNegocio++;
+      }
+    });
+
+    document.getElementById("labelFechaResumen").textContent = `TOTAL VENDIDO (${fechaSel} • ${delDia.length} PEDIDOS)`;
+    document.getElementById("totalVendidoDia").textContent = formatMoney(total);
+    document.getElementById("desglosePagoDia").textContent = `Efectivo: ${formatMoney(efectivo)} • Nequi/Transf: ${formatMoney(nequi)}`;
+    document.getElementById("totalNegocioDia").textContent = formatMoney(negocio);
+    document.getElementById("countNegocioDia").textContent = `${countNegocio} pedidos`;
+    document.getElementById("totalDomiDia").textContent = formatMoney(domi);
+    document.getElementById("countDomiDia").textContent = `${countDomi} envíos (${formatMoney(fletes)} fletes)`;
+
+    document.getElementById("historialVentasList").innerHTML = delDia.map(v => `
+      <div class="menu-item">
+        <div class="menu-info">
+          <h4>${v.hora} • ${v.destino} <small style="display:inline;color:var(--gold);">(${v.metodo})</small></h4>
+          <small>${(v.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</small>
+        </div>
+        <div style="font-weight:700;color:var(--gold);">${formatMoney(v.total)}</div>
+      </div>
+    `).join("") || `<p style="color:var(--muted);text-align:center;padding:12px;">No hay ventas registradas en esta fecha.</p>`;
+  }
+
+  async function addInventario() {
+    const name = document.getElementById("invNombre").value.trim();
+    const qty = Number(document.getElementById("invCant").value);
+    if (!name || isNaN(qty)) return;
+    await fetch(`${DB_URL}/inventario.json`, { method: "POST", body: JSON.stringify({ name, qty }) });
+    document.getElementById("invNombre").value = "";
+    document.getElementById("invCant").value = "";
+    syncFromCloud();
+  }
+
+  async function updateInvQty(key, delta) {
+    const nueva = Math.max(0, Number(appData.inventario[key].qty) + delta);
+    await fetch(`${DB_URL}/inventario/${key}/qty.json`, { method: "PUT", body: JSON.stringify(nueva) });
+    syncFromCloud();
+  }
+
+  async function deleteInv(key) {
+    await fetch(`${DB_URL}/inventario/${key}.json`, { method: "DELETE" });
+    syncFromCloud();
+  }
+
+  function renderInventario() {
+    const entries = Object.entries(appData.inventario || {});
+    document.getElementById("inventarioList").innerHTML = entries.map(([k, item]) => {
+      const low = Number(item.qty) <= 5;
       return `
-        <div class="inv-row">
+        <div class="menu-item">
           <div>
             <strong>${item.name}</strong>
-            <span class="inv-badge ${isLow ? 'inv-low' : 'inv-ok'}">${isLow ? '¡Quedan pocos!' : 'Disponible'}</span>
+            <span class="badge ${low ? 'badge-low' : 'badge-ok'}">${low ? '¡Quedan pocos!' : 'Disponible'}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button class="qty-btn" onclick="adjustInv(${idx}, -1)">-</button>
-            <strong style="min-width:26px; text-align:center; color:${isLow ? '#f87171' : '#fff'};">${item.qty}</strong>
-            <button class="qty-btn" onclick="adjustInv(${idx}, 1)">+</button>
-            <button onclick="removeInv(${idx})" style="background:none; border:none; color:var(--muted); margin-left:4px; cursor:pointer;">✕</button>
+          <div class="menu-actions">
+            <button class="qty-btn" onclick="updateInvQty('${k}', -1)">-</button>
+            <strong style="min-width:24px;text-align:center;color:${low ? '#ff7b6e' : '#fff'}">${item.qty}</strong>
+            <button class="qty-btn" onclick="updateInvQty('${k}', 1)">+</button>
+            <button class="qty-btn" onclick="deleteInv('${k}')">✕</button>
           </div>
         </div>
       `;
-    }).join('');
+    }).join("") || `<p style="color:var(--muted);text-align:center;">Sin productos en inventario.</p>`;
   }
 
-  const histContainer = document.getElementById('sales-history');
-  if (salesLog.length === 0) {
-    histContainer.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Aún no has registrado ventas hoy. Usa el botón "✅ Registrar Venta" al tomar un pedido.</p>';
-  } else {
-    histContainer.innerHTML = salesLog.map((s, idx) => `
-      <div class="sale-entry">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <span class="tag-mode ${s.mode === 'MESA' ? 'tag-mesa' : 'tag-dom'}">${s.mode === 'MESA' ? 'LOCAL' : 'DOMICILIO'}</span>
-            <strong>#${s.id} • ${s.ref}</strong> <span style="color:var(--muted);">(${s.time})</span>
-          </div>
-          <div>
-            <strong style="color:var(--gold);">${formatCOP(s.total)}</strong>
-            <button onclick="deleteSale(${idx})" style="background:none; border:none; color:#f87171; margin-left:6px; cursor:pointer;">✕</button>
-          </div>
-        </div>
-        <div style="color:var(--muted); font-size:0.78rem; margin-top:3px;">
-          ${s.items.map(i => `${i.qty}x ${i.name}`).join(', ')} • <em>${s.pago}</em>
-        </div>
-      </div>
-    `).join('');
-  }
-}
-
-initCategories();
-renderMenu();
-updateCartUI();
+  document.getElementById("fechaFiltro").value = getTodayStr();
+  syncFromCloud();
+  setInterval(syncFromCloud, 6000);
 </script>
 </body>
 </html>
